@@ -8,6 +8,10 @@ const TwitchChatAPI = require("../twitch/TwitchChatAPI.js");
 const { parseMentionRedirect, sayMaybeMention } = require("../shared/mentionRedirect.js");
 const VariableTemplate = require("../shared/variableTemplate.js");
 const { parseArgs, sanitizeArg, assembleMessage, MAX_ARGS_LENGTH } = require("../shared/variableArgs.js");
+// The site's chess rating table, for #chesstop / #chessname / #chessrating: read into memory in
+// the background, because resolveBuiltin answers synchronously.
+const chessTop = require("./chessTop.js");
+chessTop.start();
 
 // A variable name as chat types it after "#" - the rule itself (and why it is lowercase-only)
 // lives in shared/variableTemplate.js, next to the template grammar that reads the same names.
@@ -693,6 +697,22 @@ class CustomCommands {
         return new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
       case "date":
         return new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+      // Online chess on the site. No place: #chesstop is the whole table in one line, the other
+      // two mean first place. A place nobody holds yet is empty.
+      case "chesstop": {
+        const place = VariableTemplate.parsePlace(params);
+        if (!place) return chessTop.topLine();
+        const row = chessTop.placeRow(place);
+        return row ? `${row.displayName} (${row.rating})` : "";
+      }
+      case "chessname": {
+        const row = chessTop.placeRow(VariableTemplate.parsePlace(params) || 1);
+        return row ? row.displayName : "";
+      }
+      case "chessrating": {
+        const row = chessTop.placeRow(VariableTemplate.parsePlace(params) || 1);
+        return row ? String(row.rating) : "";
+      }
       default:
         return undefined;
     }

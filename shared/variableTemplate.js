@@ -45,12 +45,15 @@
   const DEFAULT_RANGE = { min: 1, max: 100 };
   const MAX_FALLBACK_LENGTH = 100;
   const MAX_PICK_OPTIONS = 50;
+  // Places of the online chess rating table the site publishes (its top ten).
+  const MAX_PLACE = 10;
 
   // Names and parameter grammar only. `params`:
   //   none     - no parameters ("#channel", "#channel()")
   //   fallback - optional text used when the value is empty: "#argument1(всех)"
   //   range    - "#rand", "#rand(1-6)", "#rand(-10..10)"
   //   pick     - "#pick(камень|ножницы|бумага)", a list is required
+  //   place    - a place in the chess rating table: none ("#chesstop") or 1..MAX_PLACE
   // `perCaller`: the value comes from whoever triggered the command, so a timer's auto-send, which
   // has nobody, gets the empty value (or the fallback).
   const BUILTINS = {
@@ -63,6 +66,10 @@
     game: { params: "fallback" },
     time: { params: "none" },
     date: { params: "none" },
+    // Online chess on the site (/games/chess): the whole top or one place of it.
+    chesstop: { params: "place" },
+    chessname: { params: "place" },
+    chessrating: { params: "place" },
   };
   for (let i = 1; i <= 9; i++) BUILTINS[`argument${i}`] = { params: "fallback", perCaller: true };
 
@@ -168,6 +175,15 @@
     return options;
   }
 
+  // "" or nothing -> 0 (no place given), "3" -> 3; anything else, or outside 1..MAX_PLACE -> null.
+  function parsePlace(params) {
+    if (params === null || params === undefined || String(params).trim() === "") return 0;
+    const s = String(params).trim();
+    if (!/^[0-9]{1,2}$/.test(s)) return null;
+    const n = Number(s);
+    return n >= 1 && n <= MAX_PLACE ? n : null;
+  }
+
   // What a name means in a given channel. A channel's own variable wins over a built-in of the
   // same name: the only way such a pair can arise is a built-in added later, and if the built-in
   // won, the text of a command that already works would change without anyone touching it.
@@ -197,6 +213,10 @@
       case "pick": {
         const ok = parsePick(params) !== null;
         return { kind: "builtin", ok, reason: ok ? null : "pick" };
+      }
+      case "place": {
+        const ok = parsePlace(params) !== null;
+        return { kind: "builtin", ok, reason: ok ? null : "place" };
       }
       default:
         return { kind: "builtin", ok: false, reason: "unknown_grammar" };
@@ -245,11 +265,13 @@
     MAX_MESSAGE_LENGTH,
     MAX_RANGE_BOUND,
     MAX_FALLBACK_LENGTH,
+    MAX_PLACE,
     isBuiltin,
     normalizeName,
     tokenize,
     parseRange,
     parsePick,
+    parsePlace,
     checkVariable,
     validateTemplate,
     renderPieces,
