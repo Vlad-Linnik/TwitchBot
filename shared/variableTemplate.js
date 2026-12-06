@@ -258,6 +258,25 @@
     return chars.length <= max ? chars.join("") : chars.slice(0, max).join("");
   }
 
+  // The longest message a template can produce, in code points, as far as the template itself
+  // decides it. "#pick(a|bbb)" counts as its longest option, because exactly one option reaches
+  // chat; counting the whole list made a long list of short answers look too long to save. Every
+  // other variable counts as written - its value is not known until the bot renders it. A channel's
+  // own variable named "pick" wins over the built-in here too (see checkVariable).
+  function maxOutputLength(text, userNames) {
+    const ownPick = userNames instanceof Set ? userNames.has("pick") : Array.isArray(userNames) && userNames.includes("pick");
+    let n = 0;
+    for (const tok of tokenize(text)) {
+      if (tok.type === "text") {
+        n += Array.from(tok.value).length;
+        continue;
+      }
+      const options = tok.name === "pick" && !ownPick ? parsePick(tok.params) : null;
+      n += options ? Math.max(...options.map((o) => Array.from(o).length)) : Array.from(tok.raw).length;
+    }
+    return n;
+  }
+
   const api = {
     BUILTINS,
     USER_NAME_CHARS,
@@ -278,6 +297,7 @@
     renderPieces,
     render,
     truncateCodePoints,
+    maxOutputLength,
   };
 
   if (typeof module !== "undefined" && module.exports) module.exports = api;
