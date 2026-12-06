@@ -697,14 +697,11 @@ class CustomCommands {
         return new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
       case "date":
         return new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
-      // Online chess on the site. No place: #chesstop is the whole table in one line, the other
-      // two mean first place. A place nobody holds yet is empty.
-      case "chesstop": {
-        const place = VariableTemplate.parsePlace(params);
-        if (!place) return chessTop.topLine();
-        const row = chessTop.placeRow(place);
-        return row ? `${row.displayName} (${row.rating})` : "";
-      }
+      // Online chess on the site. #chesstop(N) is the first N places in one line (no number: all
+      // ten); the other two are one place, first place without a number. A place nobody holds
+      // yet is empty.
+      case "chesstop":
+        return chessTop.topLine(VariableTemplate.parsePlace(params) || undefined);
       case "chessname": {
         const row = chessTop.placeRow(VariableTemplate.parsePlace(params) || 1);
         return row ? row.displayName : "";

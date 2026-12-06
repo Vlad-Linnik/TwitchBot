@@ -53,7 +53,8 @@
   //   fallback - optional text used when the value is empty: "#argument1(всех)"
   //   range    - "#rand", "#rand(1-6)", "#rand(-10..10)"
   //   pick     - "#pick(камень|ножницы|бумага)", a list is required
-  //   place    - a place in the chess rating table: none ("#chesstop") or 1..MAX_PLACE
+  //   place    - a number 1..MAX_PLACE or none: how many places of the chess rating table
+  //              (#chesstop(3) - the first three) or which one (#chessname(2))
   // `perCaller`: the value comes from whoever triggered the command, so a timer's auto-send, which
   // has nobody, gets the empty value (or the fallback).
   const BUILTINS = {

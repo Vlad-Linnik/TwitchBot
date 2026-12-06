@@ -36,9 +36,9 @@ function start() {
     timer.unref();
 }
 
-// place 0 = the whole table as one line; 1.. = that place. An empty place reads as "".
-function topLine() {
-    return rows.map((r) => `${r.rank}. ${r.displayName} (${r.rating})`).join(', ');
+// The first `count` places (all of them without one) as one line; an empty table reads as "".
+function topLine(count) {
+    return rows.slice(0, count || rows.length).map((r) => `${r.rank}. ${r.displayName} (${r.rating})`).join(', ');
 }
 
 function placeRow(place) {
