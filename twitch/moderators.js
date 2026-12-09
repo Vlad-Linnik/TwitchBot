@@ -48,4 +48,29 @@ async function loadFromDatabase(channelId) {
   return moderatorsByChannel.get(key);
 }
 
-module.exports = { getModerators, isModerator, addModerator, removeModerator, loadFromDatabase };
+// ModsList has a second writer besides the add/remove above: the site replaces a channel's list
+// outright with Twitch's canonical Get Moderators when the owner logs in, and again on its own
+// schedule (TwitchBot-Web/twitch/moderatorSyncScheduler.js). Without a re-read the bot would only
+// see that after a restart. A moderator change is rare and nothing here is latency-sensitive, so
+// a slow cadence is enough; a mod/unmod event that lands between the read and the swap is lost
+// from the cache only until the next pass, since addModerator/removeModerator wrote it to the DB.
+const REFRESH_INTERVAL_MS = 10 * 60 * 1000;
+
+async function refreshAll() {
+  for (const channelId of [...moderatorsByChannel.keys()]) {
+    try {
+      await loadFromDatabase(channelId);
+    } catch (err) {
+      // Keep the previous set: a failed read must not empty the cache.
+      console.error(`[Moderators] refresh failed for ${channelId}:`, err.message);
+    }
+  }
+}
+
+function startAutoRefresh() {
+  const interval = setInterval(() => { refreshAll(); }, REFRESH_INTERVAL_MS);
+  // Same convention as channelJoinScheduler / CustomCommands: don't hold the event loop open.
+  interval.unref?.();
+}
+
+module.exports = { getModerators, isModerator, addModerator, removeModerator, loadFromDatabase, startAutoRefresh };

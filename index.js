@@ -280,6 +280,8 @@ async function bootstrap() {
     // Picks up channels registered/enabled AFTER this boot (scripts/seedChannel.js, or an
     // approved /request-bot request) without needing a restart - see channelJoinScheduler.js.
     channelJoinScheduler.start(client);
+    // Picks up ModsList rewrites made by the site (the owner's Get Moderators sync) - see moderators.js.
+    moderators.startAutoRefresh();
     // Renews/unbans !longban entries past Twitch's native 2-week timeout cap - see longBanScheduler.js.
     longBanScheduler.start(client);
     // Mirrors Twitch's unban-request queue for the web panel's review page, applies the decisions
