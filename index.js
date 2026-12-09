@@ -32,6 +32,7 @@ async function bootstrap() {
   const gqlClient = require('./twitch/gqlClient.js');
   const aiReply = require('./games/aiReply.js');
   const { mentionsBotName, isReplyToBot } = require('./shared/addressedToBot.js');
+  const { KNOWN_BOT_LOGINS, isKnownBot } = require('./config/knownBots.js');
 
   // bot settings
   const opts = {
@@ -193,8 +194,11 @@ async function bootstrap() {
     // crashes the process on an uncaught rejection, and that failure wouldn't even reach
     // BotHeartbeat's error ring buffer (shared/errorRingBuffer.js only wraps console.error).
     try {
-      // log msg
-      if (!["moobot", "mistercopus_bot"].includes((userState["username"]).toLocaleLowerCase())) {
+      // log msg - except other chat bots (config/knownBots.js): their lines are machine output
+      // and would only fill the top chatters, the word cloud and the AI's chat context. By login
+      // first, id second - the id set is empty if the startup Helix lookup failed.
+      const senderLogin = String(userState["username"] || "").toLowerCase();
+      if (!KNOWN_BOT_LOGINS.includes(senderLogin) && !isKnownBot(userState["user-id"])) {
         // The last two are Twitch's shared-chat pair: a line that reached this room from a
         // channel we are merged with is otherwise indistinguishable from one sent here. See
         // db/chatStats.js's foreignSourceRoom().

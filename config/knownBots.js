@@ -11,7 +11,7 @@
 // import from each other - same convention as shared/textStats.js).
 const botInitInfo = require('../botInitInfo.js');
 
-const KNOWN_BOT_LOGINS = ['chatwizardbot', 'moobot', 'mistercopus_bot'];
+const KNOWN_BOT_LOGINS = ['chatwizardbot', 'moobot', 'mistercopus_bot', 'nightbot'];
 
 const knownBotIds = new Set();
 
