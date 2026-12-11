@@ -3,10 +3,12 @@
 // demands for it (editor role, scope, live stream with VODs) is in twitch/streamMarkers.js.
 //
 // Decisions:
-//   - Moderators and the broadcaster only. A marker is invisible to viewers but lands in the
-//     streamer's own VOD tools, and every viewer able to drop one would bury the useful ones.
+//   - Moderators and the broadcaster by default (`access: "mods"`); the channel may open it to
+//     everyone (`"all"`). A marker is invisible to viewers but lands in the streamer's own VOD
+//     tools, so whether viewers may fill that list is the streamer's call.
 //   - The description carries who placed it, "(login)" at the end: Twitch records the marker as
-//     the bot's, so without it the streamer cannot tell whose marker it was. The text is cut to
+//     the bot's, so without it the streamer cannot tell whose marker it was. Twitch never shows
+//     the description to viewers, so a viewer's text needs no chat sanitizing here. The text is cut to
 //     Twitch's 140 characters with the login kept whole.
 //   - The per-channel cooldown is short and exists for one case: two moderators reacting to the
 //     same moment would otherwise leave two markers seconds apart.
@@ -60,7 +62,7 @@ async function streamMarker(client, channel, userState, message) {
   if (!conf || !conf.enabled) return 0;
   const lower = message.toLocaleLowerCase();
   if (!lower.match(channelSettings.getCommandSignatureRegex(channel, "marker"))) return 0;
-  if (!isMod(userState)) return 0;
+  if (conf.access !== "all" && !isMod(userState)) return 0;
 
   const channelId = botInitInfo.channels[channelSettings.normalizeChannel(channel)]?.id;
   if (!channelId) return 1;
