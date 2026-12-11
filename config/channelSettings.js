@@ -43,6 +43,9 @@ const DEFAULT_CHANNEL_SETTINGS = {
     // !clip hide|show|pause|play|skip: moderators control that clip from chat
     // (commands/donationMediaControl.js). No cooldown: moderators only, and a repeat is harmless.
     clip: { enabled: true, signature: "!clip" },
+    // !marker [описание]: a moderator puts a stream marker for the VOD (commands/streamMarker.js).
+    // The cooldown is per channel and only keeps two moderators from marking one moment twice.
+    marker: { enabled: true, cooldownMs: 10000, signature: "!marker" },
     // !sr <link>: a song request into the donation media queue (commands/songRequest.js). Off by
     // default - a channel decides to let chat put things on stream; `access` "mods" | "all".
     // The cooldown is per viewer and skips moderators.

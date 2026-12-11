@@ -28,6 +28,7 @@ const Weather = require("../twitch/weather.js");
 const { nowPlaying } = require("./nowPlaying.js");
 const { donationMediaControl } = require("./donationMediaControl.js");
 const { songRequest } = require("./songRequest.js");
+const { streamMarker } = require("./streamMarker.js");
 const describeError = require("../shared/describeError.js");
 const { parseMentionRedirect, sayMaybeMention } = require("../shared/mentionRedirect.js");
 
@@ -346,7 +347,7 @@ async function execCommands(client, channel, userState, message) {
   ];
   const asyncCommandsCheck = [
     customCommands.getAllCustomCommands,
-    get_bot_info, topChatters,topSmiles,countUserMsg,updateSevenTvEmotes,count_unique,countWord,randomClip,weather,nowPlaying,donationMediaControl,songRequest,
+    get_bot_info, topChatters,topSmiles,countUserMsg,updateSevenTvEmotes,count_unique,countWord,randomClip,weather,nowPlaying,donationMediaControl,songRequest,streamMarker,
     longBan, cancelLongBan, listLongBans,
     customCommands.addCommand,
     customCommands.deleteCustomCommand,
